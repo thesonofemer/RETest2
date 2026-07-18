@@ -1,0 +1,133 @@
+/* ============================================================
+   report.css — investor one-pager (js/investorReport.js)
+   The report node lives in the DOM only while printing. On
+   screen it is never shown; in print (body.print-report) it is
+   the ONLY thing shown — overrides print.css app rules.
+   ============================================================ */
+
+#investorReport { display: none; }
+
+@media print {
+  body.print-report .app-header,
+  body.print-report .app-main,
+  body.print-report .app-footer,
+  body.print-report .toast { display: none !important; }
+
+  body.print-report #investorReport {
+    display: block;
+    color: #111;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  body.print-report { background: #fff !important; }
+
+  .ir { max-width: 100%; }
+  .ir h3 {
+    font-size: 12px;
+    margin: 10px 0 4px;
+    padding-bottom: 2px;
+    border-bottom: 1.5px solid #0f1c2e;
+    letter-spacing: 0.2px;
+  }
+
+  /* header */
+  .ir-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 3px solid #0f1c2e;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .ir-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  .ir-sub { color: #555; font-size: 11px; margin-top: 2px; }
+  .ir-brandmark { font-weight: 800; color: #b9831c; font-size: 13px; }
+
+  /* headline metrics band */
+  .ir-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 8px 0 6px;
+  }
+  .ir-metric {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 6px 8px;
+    break-inside: avoid;
+  }
+  .ir-metric--accent {
+    border-color: #b9831c;
+    background: #fbf4e3 !important;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .ir-metric__label { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #666; }
+  .ir-metric__value { font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+  /* two-column blocks */
+  .ir-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ir-col { min-width: 0; }
+  .ir-gap { height: 6px; }
+
+  .ir-kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 0;
+    border-bottom: 1px dotted #ddd;
+  }
+  .ir-kv__k { color: #444; }
+  .ir-kv__v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ir-kv--strong { font-weight: 750; border-bottom: 1px solid #999; }
+  .ir-kv--strong .ir-kv__k { color: #111; }
+
+  .ir-note { font-size: 9px; color: #666; margin-top: 4px; font-style: italic; }
+
+  /* stacked bar (reuses sd-bar segment colors; force ink) */
+  .ir-bar { margin: 4px 0 8px; }
+  .ir-bar .sd-bar {
+    display: flex; height: 16px; border-radius: 4px; overflow: hidden;
+    border: 1px solid #999;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .ir-bar .sd-bar__seg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .ir-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 9px; margin-top: 3px; color: #444; }
+  .ir-legend .swatch {
+    display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+
+  /* timeline strip */
+  .ir-timeline { display: flex; gap: 4px; margin: 8px 0 4px; }
+  .ir-tl {
+    flex: 1; text-align: center; padding: 3px 0; font-size: 9px; font-weight: 650;
+    border-radius: 4px; border: 1px solid #999;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .ir-tl--permit { background: #eef1f5 !important; }
+  .ir-tl--build { background: #f6e7c4 !important; }
+  .ir-tl--sell { background: #e3f4ec !important; }
+
+  /* sensitivity table */
+  .ir-sens-wrap { break-inside: avoid; }
+  .ir-sens { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .ir-sens th, .ir-sens td {
+    border: 1px solid #bbb; padding: 3px 6px; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .ir-sens th:first-child, .ir-sens td:first-child { text-align: left; }
+  .ir-sens thead th {
+    background: #0f1c2e !important; color: #fff;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .ir-sens--ok { background: #e3f4ec !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .ir-sens--warn { background: #fbf4e3 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .ir-sens--bad { background: #fbe8e8 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+  /* footer */
+  .ir-foot {
+    margin-top: 10px; padding-top: 6px; border-top: 1px solid #999;
+    font-size: 8.5px; color: #666;
+  }
+}

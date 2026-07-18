@@ -1,0 +1,451 @@
+/* ============================================================
+   specDeal.css — Spec Deal tab
+   Reuses .panel/.field-grid/.bb-rows/.metrics/.segmented from
+   calculator.css/buybox.css/main.css; adds the input-card shell,
+   the cost-stack/waterfall bar, and the headline metrics band.
+   ============================================================ */
+
+.sd-intro { margin-bottom: var(--sp-4); }
+.sd-intro h2 { font-size: var(--fs-lg); }
+.sd-intro p { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+
+/* ---------- Input cards ---------- */
+.sd-input-cards { display: flex; flex-direction: column; gap: var(--sp-4); }
+.sd-card { padding: 0; overflow: hidden; }
+.sd-card__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5);
+  background: transparent;
+  border: none;
+  text-align: left;
+}
+.sd-card__head h3 { font-size: var(--fs-base); color: var(--ink); }
+.sd-card__chev {
+  width: 9px; height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+  flex: none;
+}
+.sd-card__body {
+  padding: 0 var(--sp-5) var(--sp-5);
+  display: grid;
+  gap: var(--sp-3);
+  transition: grid-template-rows 0.25s cubic-bezier(.22,1,.36,1);
+}
+.sd-card.is-collapsed .sd-card__chev { transform: rotate(-135deg); }
+.sd-card.is-collapsed .sd-card__body { display: none; }
+
+.sd-investor-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.sd-investor-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: end;
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fbfcfd;
+}
+.sd-investor-row .field { flex: 1 1 140px; min-width: 0; }
+.sd-investor-row .field:first-child { flex-basis: 110px; }
+.sd-investor-row .btn--danger { padding: 10px 12px; flex: 0 0 auto; align-self: end; }
+
+/* ---------- Results side ---------- */
+.sd-scenario-toggle {}
+
+.sd-subhead {
+  margin: var(--sp-5) 0 var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+
+/* headline metrics band — the pitch numbers, large and first */
+.sd-headline {
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-bottom: var(--sp-4);
+}
+.sd-headline .metric__value { font-size: var(--fs-2xl); letter-spacing: -1px; }
+
+/* ---------- Cost-stack / waterfall bar ---------- */
+.sd-bar-wrap { margin-bottom: var(--sp-5); }
+.sd-bar {
+  position: relative;
+  height: 40px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--line-soft);
+  display: flex;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 3px rgba(15, 28, 46, 0.16);
+}
+.sd-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 50% 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.18), transparent);
+  pointer-events: none;
+}
+.sd-bar__seg { height: 100%; transition: width 0.5s cubic-bezier(.22,1,.36,1); }
+.sd-bar__seg--land { background: var(--navy-900); }
+.sd-bar__seg--construction { background: var(--navy-700); }
+.sd-bar__seg--fee { background: var(--navy-600); }
+.sd-bar__seg--carry { background: var(--ink-soft); }
+.sd-bar__seg--selling { background: var(--muted); }
+.sd-bar__seg--profit { background: var(--grad-gold); }
+.sd-bar__seg--loss { background: repeating-linear-gradient(45deg, #d24b4b, #d24b4b 8px, #b83b3b 8px, #b83b3b 16px); }
+
+.sd-swatch--land { background: var(--navy-900); }
+.sd-swatch--construction { background: var(--navy-700); }
+.sd-swatch--fee { background: var(--navy-600); }
+.sd-swatch--carry { background: var(--ink-soft); }
+.sd-swatch--selling { background: var(--muted); }
+.sd-swatch--profit { background: var(--gold); }
+.sd-swatch--loss { background: var(--red); }
+
+/* soft costs + site work segment */
+.sd-bar__seg--prep { background: var(--navy-800); }
+.sd-swatch--prep { background: var(--navy-800); }
+
+/* live subtotal in a card header */
+.sd-card__head h3 { flex: none; }
+.sd-card__subtotal {
+  margin-left: auto;
+  margin-right: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* quality tier toggle */
+.sd-tier-toggle button { white-space: nowrap; }
+
+/* headline band is 4 metrics now — 2×2 keeps them big */
+.sd-headline { grid-template-columns: 1fr 1fr; }
+
+/* ---------- Bleed callout ---------- */
+.sd-bleed {
+  border: 1px solid var(--gold);
+  background: var(--gold-tint);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+.sd-bleed__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sd-bleed__big {
+  font-size: var(--fs-2xl);
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-dark);
+}
+.sd-bleed__be { text-align: right; }
+.sd-bleed__bev {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sd-bleed__detail {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--ink-soft);
+}
+
+/* ---------- Small data tables (months strip, sensitivity, tiers) ---------- */
+.sd-table-wrap { overflow-x: auto; margin-bottom: var(--sp-4); }
+.sd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.sd-table th, .sd-table td {
+  padding: 7px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+.sd-table th:first-child, .sd-table td:first-child { text-align: left; }
+.sd-table thead th {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.sd-table .is-neg { color: var(--red); }
+.sd-table .is-current { background: var(--gold-tint); font-weight: 650; }
+.sd-table tr.is-current td { background: var(--gold-tint); font-weight: 650; }
+
+/* sensitivity tones */
+.sd-table--sens td { padding: 6px 10px; }
+.sd-table td.sens--ok { background: var(--green-soft); }
+.sd-table td.sens--warn { background: var(--gold-tint); }
+.sd-table td.sens--bad { background: var(--red-soft); }
+.sens__profit { font-weight: 650; }
+.sens__pct { font-size: var(--fs-xs); color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-bar__seg { transition: none; }
+  .sd-card__chev { transition: none; }
+}
+
+@media (max-width: 700px) {
+  .sd-investor-row { flex-direction: column; align-items: stretch; }
+  .sd-headline { grid-template-columns: 1fr; }
+  .sd-bleed__head { flex-direction: column; align-items: flex-start; }
+  .sd-bleed__be { text-align: left; }
+}
+
+/* ============================================================
+   RETest2 additions
+   ============================================================ */
+
+/* ---------- Independent column scrolling ----------
+   Above the two-column breakpoint, each side gets its own
+   scrollbar: inputs on the left, Projected Outcome on the right.
+   The page itself stays put until you scroll the saved-deals
+   section below. */
+@media (min-width: 821px) {
+  #panel-specdeal .calc-grid > .sd-input-cards,
+  #panel-specdeal .calc-grid > .results-panel {
+    position: sticky;
+    top: var(--sp-3);
+    max-height: calc(100vh - 2 * var(--sp-3));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-right: var(--sp-1);
+  }
+}
+
+/* CRITICAL: the inputs column is a flex column; with a max-height set,
+   flexbox SHRINKS the cards to fit the viewport (crushing them into thin
+   strips) instead of letting the column scroll. Never shrink — scroll. */
+#panel-specdeal .sd-input-cards > * { flex: 0 0 auto; }
+
+/* a card header is always a readable bar, expanded or collapsed */
+.sd-card__head { min-height: 48px; align-items: center; }
+
+/* good = green, bad = red */
+.is-pos { color: var(--green); }
+.metric__value.is-pos { color: var(--green); }
+.bb-row__v.is-pos { color: var(--green); }
+
+/* profit segment reads as "good" */
+.sd-bar__seg--profit { background: linear-gradient(180deg, #2fb37e, var(--green) 55%, #178257); }
+.sd-swatch--profit { background: var(--green); }
+
+/* tier toggle: never clip — wrap instead */
+.sd-tier-toggle { flex-wrap: wrap; }
+.sd-tier-toggle button { flex: 0 1 auto; white-space: nowrap; }
+.sd-tier-editbtn { margin-top: var(--sp-2); font-size: var(--fs-xs); }
+
+/* tier preset editor */
+.sd-tier-editor {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: #fbfcfd;
+}
+.sd-tier-editor__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  flex-wrap: wrap;
+}
+.sd-tier-editor__name { width: 110px; font-weight: 650; font-size: var(--fs-sm); }
+.sd-tier-editor__lbl { color: var(--muted); font-size: var(--fs-xs); }
+.sd-tier-editor__row input { width: 90px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.sd-tier-editor__actions { display: flex; gap: var(--sp-2); margin: var(--sp-2) 0; }
+
+/* MLS link box */
+.sd-mls { padding: var(--sp-4); }
+.sd-mls__row { display: flex; gap: var(--sp-2); }
+.sd-mls__input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+.sd-mls__status { margin-top: var(--sp-2); font-size: var(--fs-xs); color: var(--ink-soft); }
+.sd-mls__status.is-neg { color: var(--red); }
+
+/* comp helper */
+.sd-comp__list { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.sd-comp__row { display: flex; align-items: center; gap: var(--sp-2); }
+.sd-comp__row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.sd-comp__psf { min-width: 76px; text-align: right; font-variant-numeric: tabular-nums; font-size: var(--fs-sm); color: var(--ink-soft); }
+.sd-comp__actions { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.sd-comp__median { font-size: var(--fs-sm); font-weight: 650; color: var(--ink-soft); }
+
+/* market comparison sentence under the headline */
+.sd-market-note {
+  margin: calc(-1 * var(--sp-2)) 0 var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 3px solid var(--gold);
+  background: var(--gold-tint);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+
+/* ---------- Input-card sizing fixes ----------
+   ONE FIELD PER ROW at the card's full width. With ~45 inputs in a
+   sidebar, multi-column grids always end up clipping a long dropdown or
+   note somewhere; a single column physically cannot. The cards collapse
+   and the column has its own scrollbar, so the extra height is fine. */
+#panel-specdeal .calc-grid { grid-template-columns: minmax(460px, 620px) 1fr; }
+#panel-specdeal .sd-card__body .field-grid { grid-template-columns: 1fr; }
+#panel-specdeal .field,
+#panel-specdeal .input-wrap { min-width: 0; }
+#panel-specdeal .field input,
+#panel-specdeal .field select {
+  width: 100%;
+  min-width: 0;
+  font-size: var(--fs-base);
+}
+.field__note { min-height: 0; white-space: normal; }
+
+/* labels get room to breathe at full width */
+#panel-specdeal .field label { white-space: normal; line-height: 1.35; }
+
+/* investor rows: stack their fields too — same clipping risk */
+#panel-specdeal .sd-investor-row { flex-direction: column; align-items: stretch; }
+#panel-specdeal .sd-investor-row .field { flex: 1 1 auto; }
+#panel-specdeal .sd-investor-row .btn--danger { align-self: flex-end; }
+
+/* collapsed card = an obvious labeled bar (title + live subtotal stay visible) */
+.sd-card__head { gap: var(--sp-3); }
+.sd-card__head h3 {
+  font-size: var(--fs-base);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: visible;
+}
+.sd-card.is-collapsed .sd-card__head {
+  background: var(--gold-tint);
+  border-left: 3px solid var(--gold);
+}
+.sd-card.is-collapsed .sd-card__head h3 { color: var(--ink); }
+.sd-card.is-collapsed .sd-card__subtotal { color: var(--ink-soft); }
+
+/* ---------- Project tracker ---------- */
+.pj-grid { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: var(--sp-5); align-items: start; }
+@media (max-width: 820px) { .pj-grid { grid-template-columns: 1fr; } }
+.pj-picker select { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.pj-status { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: var(--sp-3) 0; }
+.pj-status button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.pj-status button.is-active { background: var(--grad-navy); color: #fff; border-color: var(--navy-700); }
+.pj-table input {
+  width: 110px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pj-table input[type="date"] { width: 150px; text-align: left; }
+.pj-delta--over { color: var(--red); font-weight: 650; }
+.pj-delta--under { color: var(--green); font-weight: 650; }
+.pj-note { font-size: var(--fs-xs); color: var(--muted); margin-top: var(--sp-2); }
+.pj-recon {
+  border: 1px solid var(--green);
+  background: var(--green-soft);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-4);
+  margin-top: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+.pj-recon.is-neg { border-color: var(--red); background: var(--red-soft); }
+.card__status { font-size: var(--fs-xs); color: var(--ink-soft); font-weight: 650; }
+
+/* ---------- Peak cash exposure ---------- */
+.sd-cash {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  background: #fbfcfd;
+}
+.sd-cash__chartwrap { position: relative; margin-top: var(--sp-3); }
+.sd-cash__chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 120px;
+  border-bottom: 1px solid var(--line);
+}
+.sd-cash__col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  position: relative;
+}
+.sd-cash__bar {
+  width: 100%;
+  background: var(--navy-600);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+}
+.sd-cash__bar.is-over { background: var(--red); }
+.sd-cash__bar.is-recovery { background: var(--green); }
+.sd-cash__m {
+  position: absolute;
+  bottom: -18px;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sd-cash__cap {
+  position: absolute;
+  left: 0; right: 0;
+  border-top: 2px dashed var(--gold-dark);
+  pointer-events: none;
+}
+.sd-cash .sd-bleed__detail { margin-top: 26px; }
+.sd-cash .sd-bleed__big.is-neg { color: var(--red); }

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RETest2 — Spec Home Deal Analyzer</title>
+  <meta name="description" content="Standalone spec home deal analyzer: land + plan + pricing to exact profit — financing, carry, fee negotiation, sensitivity, and investor returns." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/calculator.css" />
+  <link rel="stylesheet" href="css/compare.css" />
+  <link rel="stylesheet" href="css/buybox.css" />
+  <link rel="stylesheet" href="css/specDeal.css" />
+  <link rel="stylesheet" href="css/print.css" media="print" />
+  <link rel="stylesheet" href="css/report.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand">
+        <span class="brand__mark">RETest<span class="brand__accent">2</span></span>
+        <span class="brand__sub">Spec home deal analyzer</span>
+      </div>
+      <nav class="tabs" id="tabBar" role="tablist" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main class="app-main" id="tabPanels"></main>
+
+  <footer class="app-footer">
+    <span>Planning estimates only — not tax, legal, or investment advice.</span>
+  </footer>
+
+  <!-- Plain global scripts, no build step — order matters -->
+  <script src="js/utils.js"></script>
+  <script src="js/zipDefaults.js"></script>
+  <script src="js/countyDefaults.js"></script>
+  <script src="js/taxBrackets.js"></script>
+  <script src="js/specMath.js"></script>
+  <script src="js/specDeal.js"></script>
+  <script src="js/investorReport.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

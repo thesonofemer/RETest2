@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Spec Builder's Handbook — Houston Edition</title>
+<style>
+:root {
+  --navy: #0f1c2e; --navy-soft: #1f3350; --ink: #1a2433; --ink-soft: #4a5668;
+  --muted: #7c8799; --line: #e2e6ec; --bg: #f6f7f9; --panel: #fff;
+  --gold: #b9831c; --gold-tint: #fbf4e3; --green: #1f9d6b; --green-soft: #e8f5ef;
+  --red: #c24444; --red-soft: #fbecec;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.65; font-size: 16px; }
+.num { font-variant-numeric: tabular-nums; }
+
+header.hero {
+  background: linear-gradient(150deg, #16263d, var(--navy) 65%);
+  color: #fff; padding: 64px 24px 56px;
+}
+.hero-inner, main { max-width: 1060px; margin: 0 auto; }
+.hero-kicker { color: #d9a233; font-weight: 700; letter-spacing: 3px; font-size: 12px; text-transform: uppercase; }
+header.hero h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 800; letter-spacing: -1px; margin: 12px 0 10px; }
+header.hero p { color: #b7c2d2; max-width: 62ch; }
+
+main { display: grid; grid-template-columns: 230px 1fr; gap: 40px; padding: 40px 24px 90px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 13.5px; }
+nav.toc a { display: block; color: var(--ink-soft); text-decoration: none; padding: 7px 10px; border-left: 2px solid var(--line); }
+nav.toc a:hover { color: var(--gold); border-left-color: var(--gold); }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } nav.toc { position: static; display: none; } }
+
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 34px 38px; margin-bottom: 26px; }
+section h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 6px; }
+section h2 .no { color: var(--gold); margin-right: 10px; }
+section .lead { color: var(--ink-soft); margin-bottom: 18px; }
+section h3 { font-size: 16px; margin: 22px 0 8px; }
+p + p { margin-top: 10px; }
+ul, ol { margin: 10px 0 10px 22px; }
+li { margin-bottom: 7px; }
+li b, p b { color: var(--navy); }
+
+.callout { border-left: 4px solid var(--gold); background: var(--gold-tint); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; font-size: 15px; }
+.callout.green { border-color: var(--green); background: var(--green-soft); }
+.callout.red { border-color: var(--red); background: var(--red-soft); }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+th { background: #f0f3f7; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-soft); }
+td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.check { list-style: none; margin-left: 0; }
+.check li { padding-left: 30px; position: relative; }
+.check li::before { content: "☐"; position: absolute; left: 4px; color: var(--gold); font-size: 17px; }
+
+dl.gloss dt { font-weight: 750; color: var(--navy); margin-top: 14px; }
+dl.gloss dd { color: var(--ink-soft); margin-left: 0; }
+
+footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 24px 60px; }
+@media print {
+  header.hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  nav.toc { display: none; } main { grid-template-columns: 1fr; }
+  section { break-inside: avoid-page; border: none; padding: 10px 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-kicker">Companion to RETest2</div>
+    <h1>The Spec Builder's Handbook</h1>
+    <p>Everything between "I found a lot" and "the wire cleared" — Houston edition. Written for a builder
+    who already knows how to frame a house and needs the developer half of the job: land, money, taxes,
+    and the investor conversation. Estimates and general education only — not legal, tax, or investment advice.</p>
+  </div>
+</header>
+
+<main>
+<nav class="toc">
+  <a href="#lifecycle">1 · The deal lifecycle</a>
+  <a href="#land">2 · Land diligence</a>
+  <a href="#money">3 · How the money works</a>
+  <a href="#permits">4 · Permits by county</a>
+  <a href="#costs">5 · Cost cheat sheet</a>
+  <a href="#selling">6 · Selling in Texas</a>
+  <a href="#taxes">7 · Taxes for a spec builder</a>
+  <a href="#investors">8 · The investor conversation</a>
+  <a href="#glossary">9 · Glossary</a>
+</nav>
+
+<div>
+
+<section id="lifecycle">
+  <h2><span class="no">1</span>The deal lifecycle</h2>
+  <p class="lead">Ten gates, in order. Skipping one is how spec deals die. RETest2's Deal Analyzer covers gates 1–3; the Projects tab covers 6–10.</p>
+  <ol>
+    <li><b>Underwrite before you fall in love.</b> Run the lot through the analyzer with honest comps. If the listed price is above your max-land-offer number, that IS your offer — or you walk.</li>
+    <li><b>Offer with an option period.</b> In Texas, a small option fee (often $100–500) buys an unrestricted termination right for 7–14 days. All diligence happens inside it.</li>
+    <li><b>Diligence sprint</b> (section 2). Survey, soil, flood, utilities, deed restrictions, title commitment — inside the option period.</li>
+    <li><b>Paper the partnership BEFORE money moves.</b> Entity formed, operating agreement signed, who's on title and on the loan decided in writing. A raise from passive friends is likely a security — one meeting with a real estate attorney now beats a friendship-ending fight later.</li>
+    <li><b>Close land, apply for the loan.</b> Investors wire at title. Construction loan underwrites off your plans, budget, and the appraisal.</li>
+    <li><b>Permit</b> (section 4) while the loan finishes underwriting — run these in parallel.</li>
+    <li><b>Build.</b> Weekly rhythm: draw requests late as possible, actuals into the Projects tab, photos to investors. Your speed is the profit engine — protect the schedule ruthlessly.</li>
+    <li><b>Pre-list at 80% complete.</b> Photos at 95%. Listed the week of completion — every week finished-but-unlisted is pure bleed.</li>
+    <li><b>Sell.</b> Pre-agree the price-cut schedule (e.g., −2% at 30 days on market, −3% more at 60) so nobody panics in the moment.</li>
+    <li><b>Close, distribute, reconcile.</b> Settlement statement into the Projects tab → the projected-vs-actual scorecard becomes your next raise's credibility.</li>
+  </ol>
+</section>
+
+<section id="land">
+  <h2><span class="no">2</span>Land diligence — the option-period checklist</h2>
+  <p class="lead">Every item below has killed a deal for someone. Total cost to check them all: roughly $1,500–2,500 — the cheapest insurance in the business.</p>
+  <ul class="check">
+    <li><b>Survey (boundary + topo, ~$400–800).</b> Confirms lot lines, easements, encroachments, and how much fall the lot has (drainage drives foundation cost).</li>
+    <li><b>Soil test (~$500–800).</b> Two borings minimum. Houston clay moves; the geotech report drives slab engineering. Bad soil ≠ dead deal, but it's a $10–25K line item you must know about now.</li>
+    <li><b>Flood zone (free — FEMA map service).</b> Zone X: fine. AE: elevation certificate + higher foundation + insurance drag on your buyer. VE: walk. Also check the newer Atlas-14 rainfall maps — Houston floods off-FEMA-map.</li>
+    <li><b>Utilities to the lot line?</b> Water/sewer taps vs. well + septic is a $5K vs. $25–35K difference. Call the MUD or city; don't assume from the neighbors.</li>
+    <li><b>Deed restrictions & HOA.</b> Houston has no zoning, but deed restrictions are enforceable: minimum sqft, setbacks, materials, sometimes ACC approval with fees and 30-day review clocks.</li>
+    <li><b>Title commitment.</b> Liens, unpaid taxes, heirs' interests, pipeline easements. The title company finds these — read Schedule B, don't just file it.</li>
+    <li><b>Drive it at 7am and 6pm.</b> Traffic noise, the neighbor's yard, drainage after rain, what's being built two streets over. Comps can't see any of that.</li>
+    <li><b>Tree survey if wooded.</b> Heritage-tree ordinances (and buyer expectations) can constrain the building envelope.</li>
+  </ul>
+  <div class="callout">The max-land-offer number from RETest2 assumes diligence comes back clean. Anything dirty — bad soil, missing taps, an easement through the pad — is a price reduction demand or a walk, never something you absorb silently.</div>
+</section>
+
+<section id="money">
+  <h2><span class="no">3</span>How the money works</h2>
+  <p class="lead">The construction loan is the least understood part of the business and the most negotiable. Worked example throughout: the RETest2 default deal — <span class="num">$523,153</span> total project, <span class="num">$418,522</span> loan.</p>
+
+  <h3>Loan sizing — two rules, worst one wins</h3>
+  <p>Lenders test <b>required equity</b> (e.g., 20% of total project must be equity) and <b>max loan-to-cost</b> (e.g., they'll fund at most 85% of cost). Land owned free-and-clear counts as equity — which is exactly why your investors buying the land in cash is powerful: on the example deal it means only <span class="num">$4,631</span> additional cash at loan closing.</p>
+
+  <h3>Draws — where your edge lives</h3>
+  <p>You don't receive the loan at closing; you draw it in stages as work completes (foundation → frame → dry-in → mechanicals → finish), each draw verified by a ~$150 inspection. <b>Interest accrues only on drawn funds.</b> Industry average balance is ~55% of the loan over the build; paying subs on your own float and drawing late pushes that toward 40–50%. On the example deal, every 5 points of average draw you shave is roughly <span class="num">$690</span> saved — and a faster build multiplies it.</p>
+
+  <h3>The bleed — the number investors must see</h3>
+  <p>The day the house is done, the loan is fully drawn and interest runs at the full balance: <span class="num">$3,488/mo</span> on the example loan, plus property tax now assessed near market value and utilities/upkeep — <b><span class="num">$5,277</span> every month it sits unsold.</b> This is why months-to-sell is a first-class input, why the plan carries three months of it, and why the price-cut schedule is agreed before listing.</p>
+
+  <h3>Term & extension</h3>
+  <p>Construction notes typically run 12 months from closing. Run past it and the extension costs 0.5–1 point (<span class="num">~$2,093–4,185</span> here). Your build speed makes this nearly impossible to hit — which is a selling point to lenders too.</p>
+
+  <h3>What the lender will ask of you</h3>
+  <ul>
+    <li>Plans, spec sheet, and a line-item budget (export from RETest2).</li>
+    <li>The borrower's financials — in this structure, your investors': credit, liquidity, sometimes a personal guarantee.</li>
+    <li>Builder's risk policy naming the lender; sometimes proof of GC track record — your employment history is your résumé here.</li>
+    <li>An appraisal "subject to completion" — the loan is sized off it, so your comps need to be defensible.</li>
+  </ul>
+  <div class="callout green">Shop three lenders minimum: local banks, credit unions, and builder-finance shops price wildly differently (rate, points, draw fees, inspection turnaround — ask about turnaround; a lender who takes 8 days per draw is stealing your schedule).</div>
+</section>
+
+<section id="permits">
+  <h2><span class="no">4</span>Permits, county by county</h2>
+  <p class="lead">Houston has no zoning, but permitting varies hard by jurisdiction. Planning defaults (2026) — the same table RETest2's link-fill uses:</p>
+  <table>
+    <tr><th>Jurisdiction</th><th class="r">Typical time</th><th class="r">Typical cost</th><th>Watch for</th></tr>
+    <tr><td>Harris Co. (unincorporated)</td><td class="r">3–6 wks</td><td class="r">$2.5–3.5K</td><td>Fast; MUD + drainage review are the real clock</td></tr>
+    <tr><td>City of Houston</td><td class="r">6–10 wks</td><td class="r">$3–5K</td><td>Plan review queue; use a permit expediter for infill</td></tr>
+    <tr><td>Montgomery Co.</td><td class="r">2–5 wks</td><td class="r">$2–3K</td><td>Mostly unincorporated and quick; HOA/ACC review adds weeks</td></tr>
+    <tr><td>Fort Bend Co.</td><td class="r">4–7 wks</td><td class="r">$2.5–3.5K</td><td>City vs. unincorporated matters (Sugar Land is slower)</td></tr>
+    <tr><td>Brazoria / Waller / Liberty / Chambers</td><td class="r">2–5 wks</td><td class="r">$2–2.5K</td><td>Light-touch; septic permits where no sewer</td></tr>
+    <tr><td>Galveston Co.</td><td class="r">4–8 wks</td><td class="r">$2.5–3.5K</td><td>Windstorm engineering (TDI WPI-8) + coastal inspections</td></tr>
+  </table>
+  <p>Universal adders: septic (OSSF) permits where there's no sewer, MUD reviews, ACC/deed-restriction approvals, and culvert/driveway permits on county roads. Start the HOA/ACC clock the day you go under contract — it runs parallel to everything else.</p>
+</section>
+
+<section id="costs">
+  <h2><span class="no">5</span>Cost cheat sheet — what things actually run</h2>
+  <p class="lead">Planning ranges for Houston-metro spec builds (2026). Your subs beat these or you found the wrong subs; RETest2's defaults sit inside every range.</p>
+  <table>
+    <tr><th>Line</th><th class="r">Typical range</th><th>Notes</th></tr>
+    <tr><td>Survey / soil / title-legal</td><td class="r">$1.4–2.2K</td><td>Option-period spend — at risk if you walk</td></tr>
+    <tr><td>Plans + engineering</td><td class="r">$3–6K</td><td>Stock plans + slab engineering; custom architecture is 3–8×</td></tr>
+    <tr><td>Permits + impact/tap fees</td><td class="r">$4–10K</td><td>Well + septic instead: $25–35K — check before you offer</td></tr>
+    <tr><td>Clearing / pad / grading</td><td class="r">$10–25K</td><td>Dirt is the classic surprise; bid it during the option period</td></tr>
+    <tr><td>Utility connections + driveway/flatwork</td><td class="r">$8–15K</td><td></td></tr>
+    <tr><td>Vertical construction</td><td class="r">$115–200/sqft</td><td>Builder-grade → high-end; YOUR number is your edge — use real bids</td></tr>
+    <tr><td>Landscaping & sod</td><td class="r">$4–10K</td><td>Buyers expect a finished yard; appraisers notice too</td></tr>
+    <tr><td>Contingency</td><td class="r">5–10% of vertical</td><td>0% is a fantasy; unspent contingency is just profit</td></tr>
+    <tr><td>Loan points + fees</td><td class="r">1–2 pts + ~$1.5K</td><td>Points, appraisal, draw inspections</td></tr>
+    <tr><td>Builder's risk + GL</td><td class="r">$2.5–4.5K</td><td>GL often already covered by your company's annual policy</td></tr>
+    <tr><td>Staging + concessions + warranty + make-ready</td><td class="r">$8–12K</td><td>Concessions (rate buydowns) are the 2026 market's table stakes</td></tr>
+  </table>
+</section>
+
+<section id="selling">
+  <h2><span class="no">6</span>Selling in Texas — what's different here</h2>
+  <h3>Non-disclosure state</h3>
+  <p>Actual sold prices are <b>not public record</b> in Texas. Zillow's "sold" numbers are estimates or user-reported; the appraisal district's value is an assessment, not a sale. Real comps come from MLS access (an agent's CMA), your own network, or a data API. This is why the comp helper exists — and why a good listing agent relationship is worth their commission.</p>
+  <h3>Title policy — the value-based piece</h3>
+  <p>Texas title premiums are promulgated (state-set) and scale with price: roughly <span class="num">$4,100</span> on a $700K sale, customarily paid by the seller. Escrow, recording, and doc prep are flat ($800–1,500). That's why RETest2 splits "seller closing costs" into a % line and a flat line.</p>
+  <h3>Commissions post-NAR</h3>
+  <p>Since the 2024 settlement, buyer-agent compensation is negotiable and not published on MLS. Practical spec reality: offering ~2.5–3% to buyer agents still moves inventory fastest; your own listing side is where to negotiate (flat-fee and 1–1.5% listing arrangements are common for builders). Model both — commission is your single largest selling cost.</p>
+  <h3>Warranties</h3>
+  <p>Texas law implies warranties of habitability and workmanlike construction on every new home whether you like it or not. Your subs back their own work (typically 1 year labor; HVAC/plumbing/electrical carry manufacturer + installer warranties at no cost to you). A third-party 1-2-10 structural policy ($500–800) mostly exists to cap YOUR liability tail and reassure buyers — cheap for what it does.</p>
+</section>
+
+<section id="taxes">
+  <h2><span class="no">7</span>Taxes for a spec builder — the honest version</h2>
+  <div class="callout red">Build-to-sell profit is <b>ordinary income</b>, full stop. Not capital gains, not §121. The IRS calls someone who builds houses as inventory a "dealer," and dealer profit stacks on top of your W-2 income at your marginal bracket — plus ~15.3% self-employment tax on your active share (fee + promote).</div>
+  <ul>
+    <li><b>Your investors</b> pay ordinary income rates on their distributions too, stacked on their salaries — which is why RETest2 shows each investor's after-tax number using real bracket math.</li>
+    <li><b>§121 (live-in flip)</b> only works if you actually occupy the home as your primary residence for 2 of 5 years — a different strategy entirely (the original RETest app models it). Don't blend the two in one pro forma.</li>
+    <li><b>1031 exchanges do NOT apply</b> to dealer inventory. Anyone who tells you to 1031 a spec home is wrong.</li>
+    <li><b>Entity choice matters:</b> an LLC taxed as a partnership is typical for one-off deals with investors; at volume, an S-corp election on YOUR management company can trim self-employment tax on the fee. This is exactly one hour of CPA time — buy it before deal #1 closes.</li>
+    <li><b>Texas has no state income tax</b> — one genuine mercy. The franchise tax won't touch you at this revenue level.</li>
+  </ul>
+</section>
+
+<section id="investors">
+  <h2><span class="no">8</span>The investor conversation</h2>
+  <p class="lead">You're untested as a developer (not as a builder). The play is radical transparency: show the downside first, show your fee plainly, and let the structure protect them ahead of you.</p>
+  <h3>The four fee structures — how each one lands</h3>
+  <table>
+    <tr><th>Structure</th><th>What it says to them</th><th>Trade-off for you</th></tr>
+    <tr><td><b>Flat $</b></td><td>"My cost is capped and known"</td><td>No upside for you if the build runs lean; safest optics for deal #1</td></tr>
+    <tr><td><b>% of construction</b></td><td>Market-standard GC comp (10–15%)</td><td>Grows with cost — the one structure with a mild bad incentive; expect them to notice</td></tr>
+    <tr><td><b>% of profit</b></td><td>"I only win if you win" — strongest alignment story</td><td>You can work 8 months for the $5K floor if the deal goes sideways</td></tr>
+    <tr><td><b>Hybrid</b></td><td>Fair both ways: base pay + aligned upside</td><td>Slightly more to explain; often where negotiations land</td></tr>
+  </table>
+  <p>Use RETest2's fee-negotiation table live in the meeting — it prices all four on the actual deal, next to their return under each. Letting them pick from real numbers is itself a trust move. Whatever the structure, keep the <b>$5K floor</b> — working for free sets a precedent you'll regret on deal #3.</p>
+  <h3>Structure that protects them (and say so)</h3>
+  <ul>
+    <li><b>Capital back first</b>, then the pref, then any split — you eat last.</li>
+    <li><b>Two approval gates</b> (lot, plan) before their money moves.</li>
+    <li><b>Weekly reporting</b> during the build: draws, budget vs. actual, photos. The Projects tab makes this a 5-minute habit.</li>
+    <li><b>The pre-agreed price-cut schedule</b> — decisions made calmly in advance, not under pressure.</li>
+  </ul>
+  <div class="callout red"><b>The lawyer is not optional.</b> Taking passive money from friends is very likely selling a security. An attorney-drafted entity + operating agreement (who owns the land, what happens on a loss, who decides the price cut, what happens if someone needs out early) costs $1.5–3K and is the single best money spent on deal #1. It also makes you look like a professional — because it's what professionals do.</div>
+</section>
+
+<section id="glossary">
+  <h2><span class="no">9</span>Glossary — speak lender and title fluently</h2>
+  <dl class="gloss">
+    <dt>ARV / after-build value</dt><dd>What the finished house sells for. The single most important number in the deal; everything else is subtraction.</dd>
+    <dt>LTC (loan-to-cost)</dt><dd>Loan ÷ total project cost. Lenders cap it (commonly 80–85%); land equity fills the gap.</dd>
+    <dt>Draw / draw schedule</dt><dd>Staged loan disbursements as construction milestones complete, each verified by inspection. Interest accrues only on drawn funds.</dd>
+    <dt>Interest reserve</dt><dd>Some lenders fund interest payments from the loan itself. Convenient — and it quietly grows the balance; model it either way.</dd>
+    <dt>Preferred return ("pref")</dt><dd>A return investors earn on their capital before any profit split — 8% annualized is the common handshake number.</dd>
+    <dt>Promote</dt><dd>The sponsor's share of profit above the pref. At 100% investor split there is no promote — comp is the fee.</dd>
+    <dt>Option period</dt><dd>Texas-contract window where a small fee buys an absolute right to terminate. All diligence lives here.</dd>
+    <dt>Mechanic's lien / affidavit of commencement</dt><dd>Texas gives subs strong lien rights. Lenders sequence recordings carefully — never start work before the loan's deed of trust records.</dd>
+    <dt>MUD</dt><dd>Municipal Utility District — quasi-governmental water/sewer provider in much of the Houston metro; controls your taps and adds its own review.</dd>
+    <dt>WPI-8</dt><dd>Texas windstorm certificate required for insurable coastal construction (Galveston, coastal Brazoria/Chambers).</dd>
+    <dt>Dealer (tax)</dt><dd>IRS classification for someone selling real estate as inventory: ordinary income + SE tax, no capital-gains rates, no 1031.</dd>
+    <dt>CMA</dt><dd>Comparative market analysis — an agent's comp study. In a non-disclosure state, the honest source of sold prices.</dd>
+  </dl>
+</section>
+
+</div>
+</main>
+
+<footer>General education and planning ranges only — verify current figures locally. Not legal, tax, or investment advice. · Companion file: pitch.html · Tool: RETest2</footer>
+</body>
+</html>

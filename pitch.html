@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spec Home Partnership — Investor Presentation</title>
+<style>
+/* ============================================================
+   pitch.html — self-contained investor slide deck.
+   Navigate: → ← keys, click right/left edges, or the dots.
+   Print (Ctrl+P) = one slide per page for a leave-behind.
+   Numbers: edit the DEAL block at the bottom, or use the
+   "Copy pitch numbers" button in RETest2 and paste it over.
+   Chart colors validated (CVD-safe on this surface):
+   cost #4f86c9 · fee #c08519 · profit #1f9d6b
+   ============================================================ */
+:root {
+  --bg: #0c1626;
+  --bg2: #101d31;
+  --panel: #16263d;
+  --panel2: #1c2f4a;
+  --line: rgba(217, 162, 51, 0.25);
+  --hair: rgba(255, 255, 255, 0.10);
+  --ink: #eef2f7;
+  --ink-soft: #b7c2d2;
+  --muted: #8492a8;
+  --gold: #d9a233;
+  --gold-soft: #e6c47a;
+  --cost: #4f86c9;
+  --fee: #c08519;
+  --profit: #1f9d6b;
+  --profit-bright: #2fbf87;
+  --red: #e06666;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- deck mechanics ---------- */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 7vh 8vw 11vh;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(217,162,51,0.08), transparent 55%),
+    radial-gradient(900px 600px at -10% 110%, rgba(79,134,201,0.07), transparent 55%),
+    linear-gradient(160deg, var(--bg2), var(--bg) 60%);
+}
+.slide.active { display: flex; animation: fadein 0.35s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.nav-dots {
+  position: fixed;
+  bottom: 4vh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+.nav-dots button {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.22);
+  cursor: pointer;
+  padding: 0;
+}
+.nav-dots button.on { background: var(--gold); transform: scale(1.25); }
+.pageno {
+  position: fixed;
+  bottom: 3.4vh;
+  right: 3vw;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  z-index: 10;
+}
+.clickzone { position: fixed; top: 0; bottom: 0; width: 18vw; z-index: 5; cursor: pointer; }
+.clickzone.left { left: 0; }
+.clickzone.right { right: 0; }
+
+/* ---------- typography ---------- */
+.kicker {
+  color: var(--gold);
+  font-size: clamp(11px, 1.1vw, 14px);
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 2.2vh;
+}
+.kicker::after {
+  content: "";
+  display: block;
+  width: 56px; height: 2px;
+  background: var(--gold);
+  margin-top: 10px;
+  opacity: 0.8;
+}
+h1 { font-size: clamp(34px, 4.6vw, 64px); font-weight: 800; letter-spacing: -1.2px; line-height: 1.06; }
+h2 { font-size: clamp(26px, 3.2vw, 44px); font-weight: 800; letter-spacing: -0.8px; line-height: 1.1; margin-bottom: 3.2vh; }
+.sub { color: var(--ink-soft); font-size: clamp(15px, 1.5vw, 20px); line-height: 1.55; max-width: 62ch; }
+.foot { position: absolute; bottom: 4.6vh; left: 8vw; right: 20vw; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.hero { font-size: clamp(52px, 8vw, 118px); font-weight: 800; letter-spacing: -3px; line-height: 1; }
+.hero--gold { color: var(--gold); }
+.hero--green { color: var(--profit-bright); }
+strong { color: var(--ink); }
+
+/* ---------- layout helpers ---------- */
+.grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: start; }
+.metric-row { display: flex; gap: 2.2vw; flex-wrap: wrap; margin-top: 3.5vh; }
+.metric {
+  border: 1px solid var(--hair);
+  border-top: 2px solid var(--gold);
+  background: linear-gradient(180deg, rgba(255,255,255,0.035), transparent);
+  padding: 2.2vh 1.6vw;
+  min-width: 13vw;
+}
+.metric b { display: block; font-size: clamp(24px, 2.6vw, 40px); font-weight: 800; letter-spacing: -0.8px; }
+.metric span { color: var(--muted); font-size: clamp(10px, 0.9vw, 12.5px); text-transform: uppercase; letter-spacing: 1.4px; }
+.metric.green b { color: var(--profit-bright); }
+.metric.red b { color: var(--red); }
+
+ul.list { list-style: none; margin-top: 1.6vh; }
+ul.list li {
+  padding: 1.5vh 0 1.5vh 34px;
+  border-bottom: 1px solid var(--hair);
+  position: relative;
+  color: var(--ink-soft);
+  font-size: clamp(14px, 1.35vw, 18px);
+  line-height: 1.5;
+}
+ul.list li::before {
+  content: "";
+  position: absolute;
+  left: 4px; top: calc(1.5vh + 0.62em);
+  width: 12px; height: 2px;
+  background: var(--gold);
+}
+ul.list li b { color: var(--ink); }
+
+/* ---------- steps (slide 2) ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin-top: 4vh; }
+.step { border: 1px solid var(--hair); padding: 3.2vh 1.8vw; background: rgba(255,255,255,0.02); position: relative; }
+.step i { font-style: normal; color: var(--gold); font-weight: 800; font-size: clamp(30px, 3vw, 44px); display: block; margin-bottom: 1.2vh; opacity: 0.9; }
+.step h3 { font-size: clamp(16px, 1.6vw, 22px); margin-bottom: 1vh; }
+.step p { color: var(--ink-soft); font-size: clamp(13px, 1.15vw, 16px); line-height: 1.5; }
+
+/* ---------- cascade chart (slide 5) ---------- */
+.cascade { margin-top: 2.4vh; }
+.crow { display: grid; grid-template-columns: 15.5vw 1fr 8.5vw; gap: 1.2vw; align-items: center; padding: 0.62vh 0; }
+.crow .lbl { color: var(--ink-soft); font-size: clamp(12px, 1.15vw, 15px); text-align: right; }
+.crow .val { font-size: clamp(12px, 1.15vw, 15px); font-weight: 650; }
+.crow .track { height: clamp(14px, 2.1vh, 22px); position: relative; }
+.crow .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--cost); min-width: 3px; }
+.crow.is-fee .bar { background: var(--fee); }
+.crow.is-fee .lbl, .crow.is-fee .val { color: var(--gold-soft); }
+.crow.is-profit .bar { background: var(--profit); }
+.crow.is-profit .lbl, .crow.is-profit .val { color: var(--profit-bright); font-weight: 800; }
+.crow.is-total { border-top: 1px solid var(--line); margin-top: 0.6vh; padding-top: 1.2vh; }
+.crow.is-total .bar { background: rgba(255,255,255,0.16); }
+.crow:hover .bar { filter: brightness(1.18); }
+
+/* ---------- comparison (slide 7) ---------- */
+.vs { margin-top: 3.4vh; }
+.vs .crow { grid-template-columns: 19vw 1fr 10vw; }
+.vs .bar { background: #62718a; }
+.vs .crow.deal .bar { background: var(--profit); }
+.vs .crow.deal .val { color: var(--profit-bright); font-weight: 800; }
+
+/* ---------- terms table (slide 6) ---------- */
+.terms { width: 100%; border-collapse: collapse; margin-top: 1vh; }
+.terms td {
+  padding: 1.55vh 0.6vw;
+  border-bottom: 1px solid var(--hair);
+  font-size: clamp(13px, 1.25vw, 17px);
+  vertical-align: top;
+}
+.terms td:first-child { color: var(--muted); text-transform: uppercase; font-size: clamp(10px, 0.95vw, 12.5px); letter-spacing: 1.2px; width: 34%; padding-top: 1.9vh; }
+.terms td:last-child { color: var(--ink-soft); }
+.terms td:last-child b { color: var(--ink); }
+
+/* ---------- sensitivity (slide 8) ---------- */
+.sens { border-collapse: collapse; width: 100%; margin-top: 1.4vh; }
+.sens th, .sens td {
+  border: 1px solid rgba(255,255,255,0.09);
+  padding: 1.15vh 0.8vw;
+  text-align: right;
+  font-size: clamp(12px, 1.1vw, 15px);
+}
+.sens th { color: var(--muted); font-weight: 650; text-transform: uppercase; font-size: clamp(9.5px, 0.85vw, 11.5px); letter-spacing: 1px; }
+.sens th:first-child, .sens td:first-child { text-align: left; color: var(--ink-soft); }
+.sens td.ok { background: rgba(31, 157, 107, 0.16); color: #7fd8b3; }
+.sens td.warn { background: rgba(217, 162, 51, 0.12); color: var(--gold-soft); }
+.sens td.bad { background: rgba(224, 102, 102, 0.13); color: #f0a0a0; }
+
+/* ---------- timeline (slide 9) ---------- */
+.tl { display: flex; margin-top: 5vh; height: 9vh; border-radius: 8px; overflow: hidden; border: 1px solid var(--hair); }
+.tl div { display: flex; flex-direction: column; justify-content: center; padding-left: 1.2vw; }
+.tl b { font-size: clamp(14px, 1.5vw, 20px); }
+.tl span { color: rgba(255,255,255,0.75); font-size: clamp(10px, 1vw, 13px); }
+.tl .p1 { background: #24405f; }
+.tl .p2 { background: #34608f; }
+.tl .p3 { background: #8a6a1e; }
+.tl-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 1vh; letter-spacing: 1px; }
+
+/* ---------- print: one slide per page ---------- */
+@media print {
+  body { overflow: visible; background: var(--bg); }
+  .slide { display: flex !important; position: relative; min-height: 100vh; page-break-after: always; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .nav-dots, .pageno, .clickzone { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SLIDE 1 — cover ================= -->
+<section class="slide">
+  <div class="kicker">Confidential · For discussion only</div>
+  <div class="grow">
+    <h1>A ground-up spec home<br />partnership.</h1>
+    <p class="sub" style="margin-top:3vh">
+      <span data-f="projectName">—</span> · <span data-f="address">—</span><br />
+      Your capital buys the land. I build the house. We sell it and split the outcome — on terms
+      you'll see priced to the dollar in the next nine slides.
+    </p>
+    <div class="metric-row">
+      <div class="metric green"><b class="num" data-f="roePct">—</b><span>projected return on your cash</span></div>
+      <div class="metric"><b class="num" data-f="totalMo">—</b><span>months, start to sold</span></div>
+      <div class="metric"><b class="num" data-f="capital">—</b><span>capital required</span></div>
+    </div>
+  </div>
+  <div class="foot">Prepared <span data-f="date">—</span>. Projections, not promises — every figure is an estimate and the downside case is shown before the ask.</div>
+</section>
+
+<!-- ================= SLIDE 2 — the play ================= -->
+<section class="slide">
+  <div class="kicker">The play</div>
+  <h2>Buy dirt. Build fast. Sell finished.</h2>
+  <p class="sub">New construction sells for roughly twice per square foot what it costs to build.
+    The spread pays for the land, the money, the realtors — and the profit. Speed is the whole game:
+    every month saved is interest not paid.</p>
+  <div class="steps grow" style="flex:none; margin-top:5vh">
+    <div class="step"><i>01</i><h3>Land</h3><p>A build-ready lot in a proven Houston-metro pocket, bought at or under the number the model says it must be — never on feel.</p></div>
+    <div class="step"><i>02</i><h3>Build</h3><p>A <span class="num" data-f="sqft">—</span> sqft spec, permitted and framed on a professional production schedule — planned at <b data-f="buildDays">—</b> days with setback room built in.</p></div>
+    <div class="step"><i>03</i><h3>Sell</h3><p>Priced from real comps of finished new builds nearby, listed the week it's complete, with a pre-agreed plan if it sits.</p></div>
+  </div>
+  <div class="foot">Every number in this deck comes from a line-item pro forma — land closing to lawn care — that you can inspect input by input.</div>
+</section>
+
+<!-- ================= SLIDE 3 — why me ================= -->
+<section class="slide">
+  <div class="kicker">Why this works with me</div>
+  <h2>I build houses for a living —<br />and speed is profit.</h2>
+  <div class="cols grow" style="flex:none; margin-top:2vh">
+    <ul class="list">
+      <li><b>I frame 2,300+ sqft two-story homes in ~60 days</b> at my day job — production building is my trade, not a hobby.</li>
+      <li><b>The plan assumes double my track record:</b> <span data-f="buildDays">—</span> days, because spec homes hit surprises and honest plans absorb them.</li>
+      <li><b>I run everything</b> — land diligence, permits, subs, draws, listing. You approve the lot and the plan, then I go to work.</li>
+      <li><b>Draws taken late, on purpose:</b> construction interest accrues only on money drawn — my schedule keeps the average balance low.</li>
+    </ul>
+    <div>
+      <div class="metric" style="min-width:0"><b class="num" data-f="interestTotal">—</b><span>total projected loan interest</span></div>
+      <p class="sub" style="font-size:clamp(13px,1.2vw,16px); margin-top:2.5vh">
+        A slow builder pays this twice. The build-time assumption is the single input I control most —
+        and the one I'm most conservative about.</p>
+    </div>
+  </div>
+  <div class="foot">Assumptions are deliberately padded: contingency on construction, months of full-balance interest while listed, and a downside case shown before you're asked for anything.</div>
+</section>
+
+<!-- ================= SLIDE 4 — the deal ================= -->
+<section class="slide">
+  <div class="kicker">The deal on the table</div>
+  <h2 data-f="projectName2">—</h2>
+  <p class="sub"><span data-f="address2">—</span> — <span class="num" data-f="sqft2">—</span> sqft, mid-level finish, priced from comps of finished new construction nearby.</p>
+  <div class="grow">
+    <div class="metric-row">
+      <div class="metric"><b class="num" data-f="arv">—</b><span>projected sale price</span></div>
+      <div class="metric"><b class="num" data-f="totalCost">—</b><span>all-in cost, every line</span></div>
+      <div class="metric green"><b class="num" data-f="grossProfit">—</b><span>projected profit (<span data-f="profitPct">—</span> of price)</span></div>
+      <div class="metric"><b class="num" data-f="loan">—</b><span>construction loan (<span data-f="ltc">—</span> of cost)</span></div>
+    </div>
+    <p class="sub" style="margin-top:4vh">"All-in" means all in: survey and soil test, permits and tap fees, dirt work and sod,
+      loan points and draw inspections, property tax while it's listed, staging, the buyer's title policy — and my fee,
+      as a visible line, not a buried one.</p>
+  </div>
+  <div class="foot">Full line-item detail available in the analyzer — every figure here traces to an input you can challenge.</div>
+</section>
+
+<!-- ================= SLIDE 5 — where every dollar goes ================= -->
+<section class="slide">
+  <div class="kicker">Where the sale price goes</div>
+  <h2>Every dollar, accounted for.</h2>
+  <div class="cascade grow" id="cascade" style="margin-top:1vh"></div>
+  <div class="foot">Blue = project costs · <span style="color:var(--gold-soft)">gold = my fee (shown, never hidden)</span> · <span style="color:var(--profit-bright)">green = profit to split</span>. Bars share one scale: the sale price.</div>
+</section>
+
+<!-- ================= SLIDE 6 — structure & terms ================= -->
+<section class="slide">
+  <div class="kicker">Structure &amp; terms</div>
+  <h2>You bring capital.<br />I bring the build.</h2>
+  <div class="cols grow" style="flex:none; margin-top:1vh">
+    <table class="terms">
+      <tr><td>Your side</td><td><b>Cash at closing for the land</b> and signature on the construction loan. That's the whole job — approve the lot and plan first, then the money works.</td></tr>
+      <tr><td>My side</td><td>Everything else: diligence, permits, construction management, draws, carrying the schedule, listing and closing the sale.</td></tr>
+      <tr><td>Waterfall</td><td><b>Your capital comes back first.</b> Then <b data-f="prefLabel">—</b> preferred return. Then the split: <b data-f="splitLabel">—</b>.</td></tr>
+      <tr><td>My compensation</td><td><b data-f="feeLabel">—</b> — priced on the next slide against every alternative structure, so you pick what feels fair.</td></tr>
+    </table>
+    <div>
+      <div class="metric"><b class="num" data-f="cash">—</b><span>total cash required (land + closing + loan fees)</span></div>
+      <div class="metric" style="margin-top:2vh"><b class="num" data-f="hurdle">—</b><span>preferred return owed before any split</span></div>
+      <p class="sub" style="font-size:clamp(13px,1.2vw,16px); margin-top:2.5vh">Entity, operating agreement, and title work drafted by a real estate attorney before a dollar moves — handshakes are for after closing.</p>
+    </div>
+  </div>
+  <div class="foot">Fee is earned compensation for running the project; the preferred return means my upside starts only after yours is protected.</div>
+</section>
+
+<!-- ================= SLIDE 7 — your return ================= -->
+<section class="slide">
+  <div class="kicker">Your return</div>
+  <h2>Same cash. Two places to put it.</h2>
+  <div class="grow">
+    <div class="vs" id="vs"></div>
+    <div class="metric-row" style="margin-top:4.5vh">
+      <div class="metric green"><b class="num" data-f="roePct2">—</b><span>on your cash, this deal (<span data-f="totalMo2">—</span> months)</span></div>
+      <div class="metric green"><b class="num" data-f="annPct">—</b><span>annualized pace if redeployed</span></div>
+      <div class="metric"><b class="num" data-f="marketPct">—</b><span>market benchmark, full year</span></div>
+    </div>
+  </div>
+  <div class="foot">Benchmark is an assumption you can set. The comparison that matters: this deal's projected distribution lands in months, not a year — and the capital can go again.</div>
+</section>
+
+<!-- ================= SLIDE 8 — risk ================= -->
+<section class="slide">
+  <div class="kicker">The risks, stated plainly</div>
+  <h2>Here's the bad case —<br />before you ask.</h2>
+  <div class="cols grow" style="flex:none; margin-top:1vh">
+    <div>
+      <div class="metric red"><b class="num" data-f="downProfit">—</b><span>downside case: price −10%, cost +15%</span></div>
+      <div class="metric" style="margin-top:2vh"><b class="num" data-f="bleed">—</b><span>cost of every month it sits unsold</span></div>
+      <ul class="list" style="margin-top:2.5vh">
+        <li>Break-even sale price is <b data-f="beArv">—</b> — <b data-f="beCushion">—</b> below the projection.</li>
+        <li>Profit survives <b data-f="beMo">—</b> extra months on market beyond the plan.</li>
+        <li>Mitigation: contingency in the budget, padded build time, and a pre-agreed price-cut schedule if it sits — decided now, not in a panic.</li>
+      </ul>
+    </div>
+    <div>
+      <table class="sens" id="sens"></table>
+      <p style="color:var(--muted); font-size:11.5px; margin-top:1.2vh">Projected profit if the sale price and build cost miss. Green clears both health targets · amber is thin · red loses money.</p>
+    </div>
+  </div>
+  <div class="foot">In the downside case you receive whatever the sale recovers before I receive anything beyond the agreed fee — capital is first in the waterfall.</div>
+</section>
+
+<!-- ================= SLIDE 9 — timeline ================= -->
+<section class="slide">
+  <div class="kicker">Timeline</div>
+  <h2><span data-f="totalMo3">—</span> months, gated at every step.</h2>
+  <p class="sub">You approve twice — the lot and the plan — before your cash moves. After that the schedule is mine to hit.</p>
+  <div class="grow" style="flex:none">
+    <div class="tl" id="tl"></div>
+    <div class="tl-scale" id="tlScale"></div>
+    <ul class="list" style="margin-top:4vh">
+      <li><b>Gate 1 — the lot:</b> survey, soil test, flood check, title, and the model's max-offer number. You see all of it and sign off before closing.</li>
+      <li><b>Gate 2 — the plan:</b> finish level and budget locked against comps you can verify. Then the loan closes and the build starts.</li>
+      <li><b>Weekly updates during the build</b> — draws, budget vs. actual, schedule. You'll never wonder where the money is.</li>
+    </ul>
+  </div>
+  <div class="foot">The plan already carries months of full-balance loan interest while listed — a sale on schedule beats the projection, not the other way around.</div>
+</section>
+
+<!-- ================= SLIDE 10 — the ask ================= -->
+<section class="slide">
+  <div class="kicker">The ask</div>
+  <div class="grow">
+    <h2 style="margin-bottom:1.5vh">Partner with me on this one.</h2>
+    <div class="hero hero--gold num" data-f="capital2">—</div>
+    <p class="sub" style="margin-top:2.5vh">Cash for the land and closing, and your signature on the construction loan.
+      Projected back in <b data-f="totalMo4">—</b> months with <b data-f="invTotal">—</b> on top.</p>
+    <ul class="list" style="margin-top:3vh; max-width:60ch">
+      <li><b>Next step 1:</b> attorney drafts the entity + operating agreement (my cost).</li>
+      <li><b>Next step 2:</b> you approve the lot with the full diligence file in hand.</li>
+      <li><b>Next step 3:</b> land closes, loan closes, I break ground.</li>
+    </ul>
+  </div>
+  <div class="foot">Estimates only — not tax, legal, or investment advice. Spec profit is ordinary income to each of us; confirm treatment with your CPA. All terms subject to the written agreement.</div>
+</section>
+
+<div class="nav-dots" id="dots"></div>
+<div class="pageno" id="pageno"></div>
+<div class="clickzone left" id="zl" title="Previous"></div>
+<div class="clickzone right" id="zr" title="Next"></div>
+
+<script>
+/* ================= DEAL DATA =================
+   Replace this whole block via RETest2's "Copy pitch numbers"
+   button (Deal Analyzer → next to Save deal), or edit by hand. */
+var DEAL = {
+  projectName: "Spec #1 — Oak Grove",
+  address: "Houston, TX (lot under evaluation)",
+  date: "July 17, 2026",
+  sqft: 2338,
+  buildDays: 120,
+  totalMonths: 8.4,
+  arv: 730559,
+  totalCost: 654371,
+  grossProfit: 76188,
+  profitPct: 0.104,
+  capital: 120000,
+  cash: 115358,
+  loan: 418522,
+  ltc: 0.80,
+  interestTotal: 18025,
+  invTotal: 76188,
+  roe: 0.635,
+  ann: 0.902,
+  marketPct: 0.12,
+  hurdle: 6754,
+  prefLabel: "8%",
+  splitLabel: "100% of remaining profit to investors — my comp is the fee",
+  feeLabel: "10% of construction cost ($35,070; $5,000 minimum)",
+  bleed: 5277,
+  beArv: 648943,
+  beMo: 14.4,
+  downProfit: -56447,
+  costs: [
+    { label: "Land + closing & diligence", amount: 103050 },
+    { label: "Soft costs & permits", amount: 13150 },
+    { label: "Site work & landscaping", amount: 33000 },
+    { label: "Construction + contingency", amount: 377003 },
+    { label: "My fee", amount: 35070, role: "fee" },
+    { label: "Loan fees + interest + carry", amount: 37934 },
+    { label: "Selling costs", amount: 55164 }
+  ],
+  sens: {
+    priceRows: ["+5%", "As projected", "−5%", "−10%"],
+    costCols: ["On budget", "Cost +10%", "Cost +20%"],
+    cells: [[110287, 67328, 24370], [76188, 33230, -9729], [42089, -869, -43828], [7990, -34968, -77927]]
+  },
+  timeline: [
+    { label: "Permit & prep", months: 1.5, cls: "p1" },
+    { label: "Build — 120 days", months: 3.9, cls: "p2" },
+    { label: "List & sell", months: 3.0, cls: "p3" }
+  ]
+};
+/* ============== END DEAL DATA ============== */
+
+(function () {
+  "use strict";
+  function usd(n) {
+    var neg = n < 0;
+    var b = "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+    return neg ? "-" + b : b;
+  }
+  function pct(d, p) { return (d * 100).toFixed(p == null ? 1 : p) + "%"; }
+
+  // fill all data-f fields
+  var F = {
+    projectName: DEAL.projectName, projectName2: DEAL.projectName,
+    address: DEAL.address, address2: DEAL.address, date: DEAL.date,
+    sqft: DEAL.sqft.toLocaleString(), sqft2: DEAL.sqft.toLocaleString(),
+    buildDays: DEAL.buildDays + " ",
+    totalMo: DEAL.totalMonths, totalMo2: DEAL.totalMonths, totalMo3: DEAL.totalMonths, totalMo4: DEAL.totalMonths,
+    arv: usd(DEAL.arv), totalCost: usd(DEAL.totalCost),
+    grossProfit: usd(DEAL.grossProfit), profitPct: pct(DEAL.profitPct),
+    capital: usd(DEAL.capital), capital2: usd(DEAL.capital), cash: usd(DEAL.cash),
+    loan: usd(DEAL.loan), ltc: pct(DEAL.ltc, 0),
+    interestTotal: usd(DEAL.interestTotal), invTotal: usd(DEAL.invTotal),
+    roePct: pct(DEAL.roe), roePct2: pct(DEAL.roe), annPct: pct(DEAL.ann),
+    marketPct: pct(DEAL.marketPct, 0), hurdle: usd(DEAL.hurdle),
+    prefLabel: DEAL.prefLabel, splitLabel: DEAL.splitLabel, feeLabel: DEAL.feeLabel,
+    bleed: usd(DEAL.bleed) + "/mo", beArv: usd(DEAL.beArv),
+    beCushion: pct(1 - DEAL.beArv / DEAL.arv), beMo: "+" + DEAL.beMo,
+    downProfit: usd(DEAL.downProfit)
+  };
+  document.querySelectorAll("[data-f]").forEach(function (el) {
+    var v = F[el.getAttribute("data-f")];
+    if (v != null) el.textContent = v;
+  });
+
+  // cascade chart (slide 5) — one labeled row per line, shared scale = sale price
+  var cascade = document.getElementById("cascade");
+  function crow(label, amount, cls) {
+    var row = document.createElement("div");
+    row.className = "crow" + (cls ? " " + cls : "");
+    var w = Math.max(0.5, Math.abs(amount) / DEAL.arv * 100);
+    row.innerHTML = '<div class="lbl">' + label + '</div>' +
+      '<div class="track"><div class="bar" style="width:' + w + '%"></div></div>' +
+      '<div class="val num">' + usd(amount) + '</div>';
+    row.title = label + " — " + usd(amount);
+    return row;
+  }
+  cascade.appendChild(crow("Sale price", DEAL.arv, "is-total"));
+  DEAL.costs.forEach(function (c) { cascade.appendChild(crow(c.label, c.amount, c.role === "fee" ? "is-fee" : "")); });
+  cascade.appendChild(crow("Profit to split", DEAL.grossProfit, "is-profit"));
+
+  // market-vs-deal comparison (slide 7)
+  var vs = document.getElementById("vs");
+  var mktGain = DEAL.capital * DEAL.marketPct;
+  var maxGain = Math.max(mktGain, DEAL.invTotal, 1);
+  function vrow(label, amount, isDeal) {
+    var row = document.createElement("div");
+    row.className = "crow" + (isDeal ? " deal" : "");
+    row.innerHTML = '<div class="lbl">' + label + '</div>' +
+      '<div class="track" style="height:clamp(22px,4vh,34px)"><div class="bar" style="width:' +
+      Math.max(1, amount / maxGain * 100) + '%"></div></div>' +
+      '<div class="val num">' + usd(amount) + '</div>';
+    return row;
+  }
+  vs.appendChild(vrow("Market at " + pct(DEAL.marketPct, 0) + " — full year", mktGain, false));
+  vs.appendChild(vrow("This deal — " + DEAL.totalMonths + " months", DEAL.invTotal, true));
+
+  // sensitivity table (slide 8)
+  var sens = document.getElementById("sens");
+  var thead = "<tr><th>Sale price ↓ / cost →</th>" + DEAL.sens.costCols.map(function (c) {
+    return "<th>" + c + "</th>";
+  }).join("") + "</tr>";
+  var body = DEAL.sens.cells.map(function (cells, i) {
+    return "<tr><td>" + DEAL.sens.priceRows[i] + "</td>" + cells.map(function (v) {
+      var cls = v < 0 ? "bad" : (v / DEAL.arv >= 0.10 ? "ok" : "warn");
+      return '<td class="' + cls + ' num">' + usd(v) + "</td>";
+    }).join("") + "</tr>";
+  }).join("");
+  sens.innerHTML = thead + body;
+
+  // timeline (slide 9)
+  var tl = document.getElementById("tl");
+  var totalM = DEAL.timeline.reduce(function (s, p) { return s + p.months; }, 0);
+  DEAL.timeline.forEach(function (p) {
+    var d = document.createElement("div");
+    d.className = p.cls;
+    d.style.width = (p.months / totalM * 100) + "%";
+    d.innerHTML = "<b>" + p.label + "</b><span>" + p.months + " mo</span>";
+    tl.appendChild(d);
+  });
+  var scale = document.getElementById("tlScale");
+  for (var m = 0; m <= Math.ceil(totalM); m++) {
+    var s = document.createElement("span");
+    s.textContent = "MO " + m;
+    scale.appendChild(s);
+  }
+
+  // deck navigation
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var dots = document.getElementById("dots");
+  var pageno = document.getElementById("pageno");
+  var cur = 0;
+  slides.forEach(function (_, i) {
+    var b = document.createElement("button");
+    b.addEventListener("click", function () { go(i); });
+    dots.appendChild(b);
+  });
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle("active", j === cur); });
+    Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle("on", j === cur); });
+    pageno.textContent = (cur + 1) + " / " + slides.length;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") go(cur + 1);
+    if (e.key === "ArrowLeft" || e.key === "PageUp") go(cur - 1);
+    if (e.key === "Home") go(0);
+    if (e.key === "End") go(slides.length - 1);
+  });
+  document.getElementById("zl").addEventListener("click", function () { go(cur - 1); });
+  document.getElementById("zr").addEventListener("click", function () { go(cur + 1); });
+  go(0);
+})();
+</script>
+</body>
+</html>

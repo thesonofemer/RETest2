@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NW Houston Spec-Build Market Analysis — July 2026</title>
+<style>
+/* ============================================================
+   market-analysis.html — standalone investor-grade market report.
+   Companion to pitch.html (same visual system). Print-friendly.
+   Chart colors validated for CVD on this surface:
+   blue #4f86c9 · gold #c08519 · green #1f9d6b · neutral #62718a
+   ============================================================ */
+:root {
+  --bg: #0c1626; --bg2: #101d31; --panel: #14243c; --panel2: #1a2c47;
+  --hair: rgba(255,255,255,0.10); --line: rgba(217,162,51,0.30);
+  --ink: #eef2f7; --ink-soft: #b7c2d2; --muted: #8492a8;
+  --gold: #d9a233; --gold-soft: #e6c47a;
+  --blue: #4f86c9; --fee: #c08519; --green: #1f9d6b; --green-b: #2fbf87;
+  --red: #e06666; --neutral: #62718a;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--ink);
+  line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+/* ---------- hero ---------- */
+header {
+  background:
+    radial-gradient(1100px 600px at 80% -10%, rgba(217,162,51,0.10), transparent 55%),
+    radial-gradient(900px 500px at -5% 30%, rgba(79,134,201,0.08), transparent 55%),
+    linear-gradient(160deg, var(--bg2), var(--bg) 70%);
+  padding: 72px 0 48px;
+  border-bottom: 1px solid var(--line);
+}
+.kicker {
+  color: var(--gold); font-size: 12px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+}
+.kicker::after { content: ""; display: block; width: 56px; height: 2px; background: var(--gold); margin-top: 10px; }
+header h1 { font-size: clamp(30px, 4.5vw, 52px); font-weight: 800; letter-spacing: -1.2px; line-height: 1.08; margin: 18px 0 14px; }
+header .sub { color: var(--ink-soft); font-size: 17px; max-width: 70ch; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 34px; }
+@media (max-width: 800px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.tile {
+  border: 1px solid var(--hair); border-top: 2px solid var(--gold);
+  background: linear-gradient(180deg, rgba(255,255,255,0.035), transparent);
+  padding: 16px 16px 13px;
+}
+.tile b { display: block; font-size: clamp(22px, 2.6vw, 34px); font-weight: 800; letter-spacing: -0.8px; }
+.tile span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; }
+.tile small { display: block; color: var(--ink-soft); font-size: 11.5px; margin-top: 3px; }
+
+/* ---------- sections ---------- */
+section { padding: 44px 0 8px; }
+section h2 { font-size: clamp(22px, 3vw, 32px); font-weight: 800; letter-spacing: -0.6px; margin-bottom: 6px; }
+section h2 .no { color: var(--gold); margin-right: 10px; }
+.lead { color: var(--ink-soft); max-width: 76ch; margin-bottom: 20px; font-size: 15.5px; }
+.card {
+  background: var(--panel); border: 1px solid var(--hair); border-radius: 12px;
+  padding: 24px 26px; margin-bottom: 20px;
+}
+.card h3 { font-size: 16px; margin-bottom: 10px; color: var(--gold-soft); }
+p + p { margin-top: 10px; }
+.card p, .card li { color: var(--ink-soft); font-size: 14.5px; }
+.card b, .lead b { color: var(--ink); }
+ul { margin: 8px 0 8px 20px; }
+li { margin-bottom: 6px; }
+.callout {
+  border-left: 3px solid var(--gold); background: rgba(217,162,51,0.08);
+  padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 14.5px; color: var(--ink-soft);
+}
+.callout.red { border-color: var(--red); background: rgba(224,102,102,0.08); }
+.callout.green { border-color: var(--green); background: rgba(31,157,107,0.10); }
+
+/* ---------- MOI gauge ---------- */
+.gauge { margin: 18px 0 6px; }
+.gauge__bar { position: relative; height: 26px; border-radius: 6px; overflow: hidden; display: flex; border: 1px solid var(--hair); }
+.gauge__seg { display: flex; align-items: center; justify-content: center; font-size: 10.5px; letter-spacing: 1px; color: rgba(255,255,255,0.8); text-transform: uppercase; }
+.gauge__marker {
+  position: absolute; top: -6px; bottom: -6px; width: 3px; background: #fff;
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.35);
+}
+.gauge__label { position: absolute; top: -30px; transform: translateX(-50%); font-weight: 800; font-size: 14px; white-space: nowrap; }
+.gauge__scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 10.5px; margin-top: 6px; }
+
+/* ---------- bar rows (validated role palette) ---------- */
+.rows { margin-top: 10px; }
+.brow { display: grid; grid-template-columns: 230px 1fr 90px; gap: 14px; align-items: center; padding: 5px 0; }
+@media (max-width: 700px) { .brow { grid-template-columns: 130px 1fr 80px; } }
+.brow .lbl { color: var(--ink-soft); font-size: 13px; text-align: right; }
+.brow .val { font-size: 13px; font-weight: 650; }
+.brow .track { height: 16px; position: relative; }
+.brow .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--neutral); min-width: 3px; }
+.brow.blue .bar { background: var(--blue); }
+.brow.gold .bar { background: var(--fee); }
+.brow.gold .lbl, .brow.gold .val { color: var(--gold-soft); }
+.brow.green .bar { background: var(--green); }
+.brow.green .lbl, .brow.green .val { color: var(--green-b); font-weight: 800; }
+.brow.red .bar { background: var(--red); }
+.brow:hover .bar { filter: brightness(1.18); }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+th, td { border: 1px solid rgba(255,255,255,0.09); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; background: rgba(255,255,255,0.03); }
+td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; }
+.chip.avoid { background: rgba(224,102,102,0.16); color: #f0a0a0; }
+.chip.selective { background: rgba(217,162,51,0.14); color: var(--gold-soft); }
+.chip.target { background: rgba(31,157,107,0.18); color: #7fd8b3; }
+.chip.later { background: rgba(98,113,138,0.25); color: var(--ink-soft); }
+
+/* ---------- deal box ---------- */
+.deal { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 800px) { .deal { grid-template-columns: 1fr; } }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dotted rgba(255,255,255,0.12); font-size: 14px; }
+.kv span:first-child { color: var(--ink-soft); }
+.kv span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kv.strong { font-weight: 800; border-bottom: 1px solid var(--line); }
+.kv .pos { color: var(--green-b); } .kv .neg { color: var(--red); }
+
+footer { border-top: 1px solid var(--hair); margin-top: 40px; padding: 28px 0 60px; color: var(--muted); font-size: 12px; }
+footer a { color: var(--gold-soft); text-decoration: none; }
+footer .src { line-height: 2; }
+@media print {
+  body { background: var(--bg); }
+  section, .card { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  header, .gauge__bar, .brow .bar, .chip, th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Market analysis · Prepared July 2026 · Confidential</div>
+    <h1>Northwest Houston:<br />a margin recession, not a demand recession.</h1>
+    <p class="sub">Why the same market that is squeezing the region's biggest production builders is
+    leaving a well-priced lane open for a one-house-at-a-time spec builder in the
+    <b>Waller → Magnolia → The Woodlands corridor</b> — and exactly where that lane is.</p>
+    <div class="tiles">
+      <div class="tile"><b class="num">$348K</b><span>Houston median SF price</span><small>−0.6% YoY (HAR, June 2026)</small></div>
+      <div class="tile"><b class="num">5.2 mo</b><span>Months of inventory</span><small>38,839 active listings, +2.1%</small></div>
+      <div class="tile"><b class="num">52 days</b><span>Median days on market</span><small>up from 50 a year ago</small></div>
+      <div class="tile"><b class="num">6.55%</b><span>30-yr fixed (July 2026)</span><small>consensus: 6.3–6.6% through 2026</small></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ 1. state of the market ============ -->
+<section>
+  <h2><span class="no">01</span>The market is balanced — not broken</h2>
+  <p class="lead">Houston closed <b>8,820 single-family sales in June 2026, up 3.5% year over year</b>, with
+  pending contracts up <b>12.3%</b>. Buyers exist in volume. What changed is leverage: at 5.2 months of
+  inventory and 52 days on market, buyers can finally negotiate — so sellers who need incentives,
+  concessions, or price cuts to move standing inventory are giving margin away.</p>
+  <div class="card">
+    <div class="gauge">
+      <div class="gauge__bar">
+        <div class="gauge__seg" style="width:44%; background:#1f9d6b55">Seller's market</div>
+        <div class="gauge__seg" style="width:23%; background:#c0851955">Balanced</div>
+        <div class="gauge__seg" style="width:33%; background:#e0666655">Buyer's market</div>
+        <div class="gauge__marker" style="left:57.8%"><div class="gauge__label">5.2 mo — June 2026</div></div>
+      </div>
+      <div class="gauge__scale"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>9+ months</span></div>
+    </div>
+    <p style="margin-top:16px">Prices are essentially flat (−0.6% YoY) rather than falling — supported by an
+    improving-but-still-tight resale base and mortgage rates the major forecasters (Fannie Mae, MBA,
+    Realtor.com) all place between <b>6.3% and 6.6% for the rest of 2026</b>. This is a market that punishes
+    <em>carrying costs and thin margins</em>, not one that refuses to buy houses.</p>
+  </div>
+</section>
+
+<!-- ============ 2. the production squeeze ============ -->
+<section>
+  <h2><span class="no">02</span>Why it feels bad inside a production builder</h2>
+  <p class="lead">First-hand data point: a major Houston-area production builder we know intimately closed
+  <b>1,301 homes in the fiscal year ending May 2026 — nearly double its record — at only an 8–9% return on
+  investment.</b> Record volume, compressed profit. That is the definition of a margin recession, and it has
+  three specific causes — none of which transfer to a one-off spec build.</p>
+  <div class="card">
+    <h3>Where the production margin is going (typical per home, Texas, 2025–26)</h3>
+    <div class="rows">
+      <div class="brow red"><div class="lbl">Incentive package (buydowns, closing costs, agent bonuses)</div><div class="track"><div class="bar" style="width:58%"></div></div><div class="val num">$10–35K</div></div>
+      <div class="brow red"><div class="lbl">Tariff-driven material cost push</div><div class="track"><div class="bar" style="width:74%"></div></div><div class="val num">$15–45K*</div></div>
+      <div class="brow"><div class="lbl">Interest carry on specs + finished inventory</div><div class="track"><div class="bar" style="width:26%"></div></div><div class="val num">varies</div></div>
+    </div>
+    <p style="margin-top:12px; font-size:12.5px; color:var(--muted)">Published ranges; packages vary widely by brand and
+    community, and run higher on premium product. In a market where <b>roughly 80% of buyer traffic is realtor-driven</b>,
+    agent bonuses (BTSAs) are a standard component — every builder on the street is bidding for the same agents and the
+    same payment-constrained buyers. *Tariff estimate: Austin-market analysis (lumber 14.5%, steel/aluminum 25%, copper
+    15–20%); Houston is directionally comparable. Sources in footer.</p>
+    <ul style="margin-top:14px">
+      <li><b>The incentive war is a volume-business problem.</b> Entry-level communities are advertising temporary rates as low as 3.25% — a 2-1 buydown costs the builder $6–8K on a $350K home, and permanent buydowns cost far more. When you must close 1,301 homes, you pay it on most of them.</li>
+      <li><b>Standing inventory forces it.</b> Production must start ahead of buyers; every finished-unsold home bleeds interest until an incentive moves it. Builders have been cutting spec starts precisely to pull unsold inventory down from its highs.</li>
+      <li><b>Corporate overhead needs volume.</b> Divisions, sales offices, model homes — the machine only pencils at scale, which is why it can't simply stop building when margins thin.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 3. same storm, different boat ============ -->
+<section>
+  <h2><span class="no">03</span>Same storm, different boat</h2>
+  <p class="lead">A one-house spec builder shares the weather — 6.5% rates, 52-day DOM — but almost none of
+  the exposure. The production builder's pain points are structural to <em>volume</em>, and verified supplier
+  purchase-order data from one of their recent builds shows the raw economics underneath are strong.</p>
+  <div class="card">
+    <table>
+      <tr><th></th><th>Production builder (their year)</th><th>One-off spec (this plan)</th></tr>
+      <tr><td><b>Sales needed</b></td><td>1,301 closings</td><td class="r"><b>1</b></td></tr>
+      <tr><td><b>Standing inventory risk</b></td><td>Dozens of finished specs bleeding interest</td><td>One house, listed the week it's finished, with the bleed cost modeled before the land is bought</td></tr>
+      <tr><td><b>Incentive exposure</b></td><td>$10–35K/home to defend absorption targets</td><td>Only competes where production doesn't build (see §5) — differentiated product doesn't join the buydown war</td></tr>
+      <tr><td><b>Overhead</b></td><td>Divisions, models, sales staff</td><td>A builder-operator and a $5K minimum fee</td></tr>
+      <tr><td><b>Verified direct build cost</b></td><td colspan="2"><b>$94/sqft turnkey</b> (103 supplier POs, $215,890 on a ~2,300 sqft home — dirt work through sod). An operator using the same trade base builds at ~$105–125/sqft all-in depending on site.</td></tr>
+    </table>
+    <div class="callout green"><b>The takeaway investors should hear:</b> the production builder's compressed year
+    proves demand exists at enormous scale even in this market — 1,301 families bought. Its 8–9% ROI is the cost
+    of running a volume machine, not evidence that building a well-chosen single home is unprofitable.</div>
+  </div>
+
+  <div class="card">
+    <h3>Does one house have to join the incentive war?</h3>
+    <p><b>Short answer: we pay the realtor; we don't pay the war.</b> The distinction is what the incentive
+    money is <em>for</em>. A production builder's package is mostly a <b>traffic and absorption machine</b> —
+    advertised buydown programs and agent bonuses paid on most of 1,301 closings to keep identical houses moving
+    against identical competitors across the street. A single differentiated house doesn't have that problem, but
+    it does live in the same realtor-driven market. So the plan budgets for three things and refuses the fourth:</p>
+    <ul style="margin-top:10px">
+      <li><b>Agent compensation — paid, gladly.</b> With ~80% of traffic realtor-driven, the buyer's agent gets a
+      full 3% plus a bonus (BTSA) — the one production tactic worth copying, because it is cheap leverage:
+      ~$4K buys being shown, paid once, versus a bonus program a volume builder funds on every closing.</li>
+      <li><b>Buyer help — negotiated, not advertised.</b> $10K of buydown/closing-cost flexibility is budgeted as a
+      <em>closing tool in one negotiation</em>, not a standing program. Production must advertise 3.25% teasers to
+      generate traffic; a single seller concedes only what the one deal on the table requires.</li>
+      <li><b>The free incentive production can't match:</b> the no-MUD tax rate on acreage product is worth roughly
+      $500/month of buyer payment power on this price point — permanently. A 2-1 buydown costs the builder $6–8K
+      and expires in two years; the tax edge costs nothing and never does.</li>
+      <li><b>What we refuse:</b> competing at entry price points where the war is fought. The buyer of a 1-acre,
+      no-HOA home has no builder across the street offering the same thing at any teaser rate — which is precisely
+      why the product selection in §5 <em>is</em> the incentive strategy.</li>
+    </ul>
+    <p style="margin-top:10px">All of it is in the pro forma below: the full sell-side budget — commissions, BTSA,
+    concessions, staging — totals <b>~$50K (9.1% of price)</b>, paid once, on one negotiated deal — versus the
+    standing incentive-and-bonus programs a volume machine must fund on every closing before counting its overhead.</p>
+  </div>
+</section>
+
+<!-- ============ 4. the corridor ============ -->
+<section>
+  <h2><span class="no">04</span>The corridor: Waller → The Woodlands, submarket by submarket</h2>
+  <p class="lead">2026 median prices with a spec-build verdict for each. The pattern: the 290 and I-45 corridors
+  are production-builder territory at entry price points — the opportunity concentrates in the acreage belt
+  between them, along FM 1488 / 249 / 2920.</p>
+  <div class="card">
+    <table>
+      <tr><th>Submarket</th><th class="r">Median (2026)</th><th>Character</th><th>Spec verdict</th></tr>
+      <tr><td><b>Waller / Prairie View</b> (290 W)</td><td class="r num">$287K</td><td>Cheapest dirt in the corridor; the 290 growth wave is arriving now; heavy production pipeline at entry prices</td><td><span class="chip selective">Selective</span> — land-value upside; never head-to-head with tract product</td></tr>
+      <tr><td><b>Hockley</b> (290 / Sunterra)</td><td class="r num">$309K</td><td>Production epicenter — Sunterra-class megacommunities absorbing entry demand (~98 new-construction closings in a single March)</td><td><span class="chip avoid">Avoid head-to-head</span> — you'd be fighting 3.25% buydowns</td></tr>
+      <tr><td><b>Cypress / Bridgeland</b></td><td class="r num">—</td><td>Mature, strong schools; active listings up ~9% YoY; lots expensive and builder-controlled</td><td><span class="chip selective">Selective</span> — infill / move-up only when a lot appears under MAO</td></tr>
+      <tr><td><b>Tomball</b> (249)</td><td class="r num">$360K</td><td>Highest median in the group; established base, good schools, mix of tract and acreage pockets</td><td><span class="chip target">Target</span> — acreage + move-up niche clears production price points</td></tr>
+      <tr><td><b>Magnolia / Pinehurst</b> (1488)</td><td class="r num">$297K</td><td>Acreage character; new-construction pricing is setting the floor resale follows; corporate-relocation demand keeps floors firm</td><td><span class="chip target">Prime target</span> — 1-acre, no-MUD product production won't build</td></tr>
+      <tr><td><b>Conroe / Montgomery</b> (I-45)</td><td class="r num">$314K</td><td>Cheap and growing but production-saturated along the freeway; lake pockets are the exception</td><td><span class="chip selective">Selective</span> — west-of-45 and lake-adjacent only</td></tr>
+      <tr><td><b>The Woodlands</b></td><td class="r num">$600K+ *</td><td>Effectively built out; teardown/luxury infill only; deep, proven $/sqft</td><td><span class="chip later">Later capital</span> — right market, wrong first-deal size</td></tr>
+    </table>
+    <p style="font-size:12px; color:var(--muted)">*Estimate — The Woodlands trades well above the corridor; the others are published 2026 submarket medians (sources in footer).</p>
+  </div>
+</section>
+
+<!-- ============ 5. the lane ============ -->
+<section>
+  <h2><span class="no">05</span>The lane: build what the machine can't</h2>
+  <p class="lead">Production builders are structurally locked into small lots inside MUD districts at entry price
+  points — that's where their land pipeline and cost machine work. The corridor's unmet demand is the buyer who
+  wants <b>room</b>: an acre, a shop, no HOA — and that product is exactly what a one-off builder does best.</p>
+  <div class="card">
+    <h3>Price positioning ($/sqft, corridor, 2026)</h3>
+    <div class="rows">
+      <div class="brow red"><div class="lbl">Production entry (tract, 40–50' lots)</div><div class="track"><div class="bar" style="width:48%"></div></div><div class="val num">$150–180</div></div>
+      <div class="brow green"><div class="lbl">THE LANE: acreage / semi-custom spec</div><div class="track"><div class="bar" style="width:66%"></div></div><div class="val num">$210–260</div></div>
+      <div class="brow"><div class="lbl">The Woodlands luxury / custom</div><div class="track"><div class="bar" style="width:88%"></div></div><div class="val num">$280+</div></div>
+    </div>
+    <ul style="margin-top:16px">
+      <li><b>The product:</b> 2,200–2,600 sqft single-story, 1–1.5 acres, no HOA, well/septic where sensible, oversized garage or shop pad, side entry — the checklist tract builders cannot offer at any incentive.</li>
+      <li><b>The tax advantage nobody advertises:</b> acreage outside a MUD carries a ~1.8–2.0% total tax rate vs ~3.2–3.6% inside new MUD districts. On a $450K home that's roughly <b>$500/month of buyer payment power</b> — a bigger edge than any rate buydown, permanent, and it costs the builder nothing.</li>
+      <li><b>The discipline:</b> land at or below the model's max-offer number (~15–18% of ARV), comps from finished sales only, and the pre-agreed price-cut schedule if DOM runs past plan.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 6. deal box ============ -->
+<section>
+  <h2><span class="no">06</span>What one deal in the lane looks like</h2>
+  <p class="lead">Line-item pro forma from our underwriting model (every figure traceable to an input; build
+  costs calibrated against the verified production-builder PO set): a 2,300 sqft acreage spec on the 1488/249
+  corridor.</p>
+  <div class="card">
+    <div class="deal">
+      <div>
+        <h3>Base case</h3>
+        <div class="kv"><span>Land (1–1.5 acre)</span><span class="num">$90,000</span></div>
+        <div class="kv"><span>Build, all-in ($125/sqft incl. well/septic)</span><span class="num">$287,500</span></div>
+        <div class="kv"><span>Projected sale ($235/sqft + appreciation)</span><span class="num">$553,808</span></div>
+        <div class="kv"><span>Sell-side budget (5% commissions + $4K BTSA + $10K buyer help + staging)</span><span class="num">$50,613</span></div>
+        <div class="kv"><span>All-in cost (every line, incl. $5K builder fee)</span><span class="num">$461,406</span></div>
+        <div class="kv strong"><span>Projected profit</span><span class="num pos">$92,402 (16.7%)</span></div>
+        <div class="kv"><span>Timeline (permit → build 120 days → sold)</span><span class="num">~7.4 months</span></div>
+      </div>
+      <div>
+        <h3>Investor view &amp; stress</h3>
+        <div class="kv"><span>Investor capital (land + closing + fees)</span><span class="num">$120,000</span></div>
+        <div class="kv strong"><span>Projected distribution (20%-first + 50/50)</span><span class="num pos">$58,201 — 48.5%</span></div>
+        <div class="kv"><span>Peak cash the deal ever needs</span><span class="num">$122,419 (month 8)</span></div>
+        <div class="kv"><span>Cost of each unsold month</span><span class="num">$3,861/mo</span></div>
+        <div class="kv"><span>Break-even sale price</span><span class="num">$455,543 (−17.7% cushion)</span></div>
+        <div class="kv strong"><span>Downside case (price −10%, cost +15%)</span><span class="num">≈ break-even (−$4,944)</span></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:18px">Max land offer at a 10% margin target: <b>$126,119</b> — the $90K
+    land assumption carries a 40% purchasing cushion, and every corridor listing under that number is a candidate.
+    The model solves this number per lot before any offer is made. Note these figures already carry the full
+    realtor-era sell-side budget from §3 — this projection does not depend on dodging agent economics.</div>
+  </div>
+</section>
+
+<!-- ============ 7. risks ============ -->
+<section>
+  <h2><span class="no">07</span>Risks, stated before you ask</h2>
+  <div class="card">
+    <ul>
+      <li><b>Rates stay 6.3–6.6%.</b> Assumed, not hoped away — the pro forma carries full-balance interest for months after completion, and the no-MUD tax edge partially offsets rate pain for the buyer.</li>
+      <li><b>Days-on-market keeps drifting up (52 and rising).</b> Modeled directly: each unsold month costs $3,861 and the plan survives ~15 extra months before profit is gone. Mitigation: price from finished comps, list at completion, pre-agreed cut schedule.</li>
+      <li><b>The incentive war spreads upmarket.</b> If production pushes into acreage product, differentiation narrows. Watch-item; the corridor's land pipeline makes it unlikely inside 24 months.</li>
+      <li><b>Single-asset concentration.</b> One house, one submarket. Answer: the underwriting discipline (max-offer solver, 20% price cushion, positive downside case) exists precisely because there is no portfolio to average across.</li>
+      <li><b>Execution.</b> Mitigated by the operator's day job: production building at a builder that closed 1,301 homes last fiscal year — the build phase is the most controlled variable in this plan, not the riskiest.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Sources</b> (accessed July 2026):</p>
+    <p class="src">
+      HAR MLS June 2026 market report via <a href="https://www.har.com/content/department/mls">HAR.com</a>, <a href="https://realtyraquel.com/blog/houston-housing-market-update-july-2026">Houston Housing Market Update (July 2026)</a> ·
+      <a href="https://www.freddiemac.com/pmms">Freddie Mac PMMS</a> (30-yr fixed, July 16 2026) ·
+      Rate forecasts: <a href="https://www.forbes.com/advisor/mortgages/mortgage-interest-rates-forecast/">Forbes Advisor</a>, <a href="https://money.usnews.com/loans/mortgages/mortgage-rate-forecast">US News</a> ·
+      Builder incentives &amp; tariff cost effects: <a href="https://lrgrealty.com/lrg-blog/builder-incentives-rate-buydowns-texas-new-builds/">LRG Realty</a>, <a href="https://grewalregroup.com/blog/austin-new-construction-incentives-2026.html">Grewal RE Group</a>, <a href="https://www.resiclubanalytics.com/p/housing-market-homebuilders-cut-specs-unsold-inventory-easing-from-highs">ResiClub</a> ·
+      Submarket medians &amp; corridor data: <a href="https://www.homesweethomegroup.com/blog/are-home-prices-in-2026-going-down/">Home Sweet Home Group (North Houston 2026)</a>, <a href="https://www.cyfairrealestate.com/blog/northwest-houston-market-update-march-2026/">Cy-Fair RE (NW Houston, March 2026)</a>, <a href="https://www.texasally.com/neighborhoods/waller/waller">Texas Ally (Waller)</a> ·
+      Production-builder closings/ROI and the 103-PO cost set: first-hand data.
+    </p>
+    <p style="margin-top:12px">Prepared as a companion to the investor presentation (pitch.html). Projections are estimates
+    from a line-item underwriting model; market figures are third-party as cited; nothing here is investment, legal, or tax advice.
+    Deal-box figures assume the terms on the terms slide (capital returned first, 20% investor minimum ahead of any split).</p>
+  </div>
+</footer>
+
+</main>
+</body>
+</html>
